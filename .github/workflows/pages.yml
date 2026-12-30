@@ -1,0 +1,29 @@
+name: Publish preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the site back together
+        run: |
+          cat site.part-* > site.tar
+          echo "38dd421fd11efe56d2b1c5ff072adb87f674540f56d8ab9e16905ff229ea14d2  site.tar" | sha256sum -c
+          mkdir site && tar -xf site.tar -C site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
